@@ -30,22 +30,18 @@ FastRadiomics (fastrad) is a GPU-accelerated Python library for calculating radi
 You can install `fastrad` and its core dependencies easily:
 
 ```bash
-# Clone the repository
-git clone https://github.com/radiomicslab/fastrad.git
-cd fastrad
+pip install fastrad
+```
 
-# Install standard CPU dependencies
-pip install .
-
-# For NVIDIA GPU hardware acceleration (CUDA)
-pip install ".[cuda]"
+### Installing fastrad with CUDA
+```bash
+pip install "fastrad[cuda]"
 ```
 
 ## Basic Usage
 
 `fastrad` employs a feature extractor interface similar to `PyRadiomics` but significantly optimized for volume operations.
 
-### Quick Start
 ### Quick Start
 ```python
 from fastrad import FeatureSettings, FeatureExtractor
@@ -100,7 +96,7 @@ settings_gpu = FeatureSettings(
 )
 
 extractor = FeatureExtractor(settings_gpu)
-features = extractor.execute(image, mask)
+features = extractor.extract(image, mask)
 ```
 
 ### Advanced: JIT Acceleration via `torch.compile`
@@ -167,20 +163,21 @@ If you use `fastrad` in your research, benchmark against it, or build upon this 
 ```bibtex
 @article{sanchez2026fastrad,
   title     = {fastrad: A GPU-accelerated Python library for calculating radiomics features},
-  author    = {S\'anchez-Femat, Erika and Celaya-Padilla, Jos\'e-Mar\'ia and Galv\'an-Tejada, Carlos-Eric},
-  journal   = {SSRN Preprint},
+  author    = {S{\'a}nchez-Femat, Erika and Celaya-Padilla, Jos{\'e}-Mar{\'i}a and Galv{\'a}n-Tejada, Carlos-Eric},
+  journal   = {Computer Methods and Programs in Biomedicine},
   year      = {2026},
-  doi       = {10.2139/ssrn.6436486},
-  url       = {[https://doi.org/10.2139/ssrn.6436486](https://doi.org/10.2139/ssrn.6436486)}
-```
+  doi       = {10.1016/j.cmpb.2026.109718},
+  url       = {https://www.sciencedirect.com/science/article/abs/pii/S0169260726004670},
+  note      = {Also available as SSRN preprint: https://doi.org/10.2139/ssrn.6436486}
 }
+```
 
 ## Authors & Academic Integrity
 This repository is the official upstream implementation of fastrad, developed by [Erika Sánchez-Femat](https://scholar.google.com/citations?user=aBmYpHEAAAAJ&hl), [José-María Celaya-Padilla](https://scholar.google.com/citations?user=odTyJfgAAAAJ&hl), and [Carlos-Eric Galván-Tejada](https://scholar.google.com/citations?user=lNt5La4AAAAJ&hl).
 
 
 - Official Repository: https://github.com/radiomicslab/fastrad
-- Preprint: https://doi.org/10.2139/ssrn.6436486
+- Paper in Computer Methods and Programs in Biomedicine: https://www.sciencedirect.com/science/article/abs/pii/S0169260726004670
 
 
 **Notice on Derivative Works and Forks**: As required by Section 4 of the Apache License 2.0, any modified or derivative versions of this codebase must retain all original copyright, patent, and attribution notices, and prominently state that the code was modified from the original fastrad project.
