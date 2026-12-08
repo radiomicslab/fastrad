@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fastrad"
-version = "1.2.0"
+version = "1.2.1"
 description = "GPU-accelerated Python library that reimplements pyradiomics with full feature parity"
 readme = "README.md"
 authors = [
@@ -43,12 +43,11 @@ dependencies = [
     "matplotlib>=3.8.0",
     "seaborn>=0.13.0",
     "pandas>=2.0.0",
-    "pyradiomics",
 ]
 
 [project.optional-dependencies]
 cuda = ["torch>=2.0", "cupy-cuda12x>=14.0.1"]
-test = ["pytest", "ruff", "ty"]
+test = ["pytest", "ruff", "ty", "pyradiomics"]
 data-prep = ["rt-utils"]
 docs = [
     "sphinx>=7.0.0",
