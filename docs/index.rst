@@ -18,7 +18,10 @@ User Guide
    user_guide
    learn
    features
+   feature_gallery
+   choose_config
    benchmarks
+   explorer
    api
    faq
    developers

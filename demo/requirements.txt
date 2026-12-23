@@ -1,0 +1,4 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+streamlit>=1.40
+git+https://github.com/radiomicslab/fastrad.git

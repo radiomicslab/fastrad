@@ -309,7 +309,7 @@ wheels = [
 
 [[package]]
 name = "fastrad"
-version = "1.2.0"
+version = "1.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "loguru" },
@@ -318,7 +318,6 @@ dependencies = [
     { name = "numpy" },
     { name = "pandas" },
     { name = "pydicom" },
-    { name = "pyradiomics" },
     { name = "requests" },
     { name = "scipy" },
     { name = "seaborn" },
@@ -343,6 +342,7 @@ docs = [
     { name = "sphinx-rtd-theme" },
 ]
 test = [
+    { name = "pyradiomics" },
     { name = "pytest" },
     { name = "ruff" },
     { name = "ty" },
@@ -364,7 +364,7 @@ requires-dist = [
     { name = "numpydoc", marker = "extra == 'docs'" },
     { name = "pandas", specifier = ">=2.0.0" },
     { name = "pydicom" },
-    { name = "pyradiomics", git = "https://github.com/AIM-Harvard/pyradiomics.git?rev=8ed579383" },
+    { name = "pyradiomics", marker = "extra == 'test'", git = "https://github.com/AIM-Harvard/pyradiomics.git?rev=8ed579383" },
     { name = "pytest", marker = "extra == 'test'" },
     { name = "requests", specifier = ">=2.33.1" },
     { name = "rt-utils", marker = "extra == 'data-prep'" },

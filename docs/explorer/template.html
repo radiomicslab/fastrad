@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>fastrad benchmark explorer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<style>
+:root{--bg:#fff;--fg:#0f172a;--muted:#64748b;--grid:#e2e8f0;--card:#f8fafc;--line:#cbd5e1;--c1:#94a3b8;--c2:#2563eb;--c3:#f97316;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1120;--fg:#e2e8f0;--muted:#94a3b8;--grid:#1e293b;--card:#111a2e;--line:#334155;--c1:#64748b;--c2:#60a5fa;--c3:#fb923c}}
+:root[data-theme="dark"]{--bg:#0b1120;--fg:#e2e8f0;--muted:#94a3b8;--grid:#1e293b;--card:#111a2e;--line:#334155;--c1:#64748b;--c2:#60a5fa;--c3:#fb923c}
+*{box-sizing:border-box}html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 16px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+button,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--c2);border-color:var(--c2);color:#fff}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.plot{width:100%;height:400px}.note{color:var(--muted);font-size:.88rem;margin:6px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;font-size:.85rem}
+.big{font-size:1.6rem;font-weight:700;color:var(--c3)}footer{color:var(--muted);font-size:.8rem;margin-top:24px;border-top:1px solid var(--line);padding-top:10px}
+label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>fastrad benchmark explorer</h1>
+<p class="sub">Every number here comes from the benchmark CSVs in the repository. Hover, zoom, and click legend entries to toggle series.</p>
+<nav id="tabs"></nav>
+<div id="ctl" class="ctl"></div>
+<div id="p1" class="plot"></div>
+<div id="n1" class="note"></div>
+<div id="p2" class="plot" style="display:none"></div>
+<div id="n2" class="note"></div>
+<div id="guide"></div>
+<footer id="foot"></footer>
+</main>
+<script>
+const D=__DATA__;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ax=o=>Object.assign({gridcolor:css('--grid'),zerolinecolor:css('--grid'),linecolor:css('--line')},o||{});
+const lay=(x,y,o)=>Object.assign({paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:css('--fg')},margin:{t:20,r:16,b:70,l:64},xaxis:ax(x),yaxis:ax(y),legend:{orientation:'h',y:-0.25}},o||{});
+const cfg={displaylogo:false,responsive:true};
+const S={tab:'speed',kase:'Clinical',view:'e2e',roi:'time',pr:'parity',gpu:'nvidia',load:'single',size:'large'};
+const TABS=[['speed','Speedup'],['roi','ROI size'],['mem','Memory & cohorts'],['par','Parity & ICC'],['guide','Which setup?']];
+const $=id=>document.getElementById(id);
+function opts(id,list,key){return `<select onchange="S.${key}=this.value;draw()">`+list.map(([v,t])=>`<option value="${v}"${S[key]===v?' selected':''}>${t}</option>`).join('')+'</select>'}
+function show(two){$('p2').style.display=two?'block':'none';$('guide').innerHTML='';}
+function speed(){
+ $('ctl').innerHTML=opts('',[['Clinical','Real lung tumour (56,637 voxels)'],['Synthetic','Small ROI (4,631 voxels)']],'kase')+opts('',[['e2e','End-to-end, one call'],['cls','Per feature class']],'view');
+ if(S.view==='e2e'){const r=D.e2e[S.kase],c=[css('--c1'),css('--c2'),css('--c3')];
+  Plotly.react('p1',[{type:'bar',x:['PyRadiomics, 1 thread','fastrad CPU, 1 thread','fastrad GPU'],y:r.map(a=>a[1]),marker:{color:c},text:r.map((a,i)=>i?`${a[1].toFixed(3)} s · ${a[2].toFixed(0)}x`:`${a[1].toFixed(3)} s`),textposition:'outside',hoverinfo:'text',hovertext:r.map(a=>`${a[0]}: ${a[1]} s`)}],lay({},{type:'log',title:'Seconds (log)'},{showlegend:false}),cfg);
+  $('n1').textContent='Full extraction, all feature classes, median of 20 runs after warm-up, file I/O excluded.';}
+ else{const r=D.cls[S.kase];
+  Plotly.react('p1',[{type:'bar',name:'fastrad CPU',x:r.map(a=>a[0]),y:r.map(a=>a[1]),marker:{color:css('--c2')}},{type:'bar',name:'fastrad GPU',x:r.map(a=>a[0]),y:r.map(a=>a[2]),marker:{color:css('--c3')}}],lay({},{type:'log',title:'Speedup vs PyRadiomics (x)'},{barmode:'group'}),cfg);
+  $('n1').textContent='Caution: each class is timed in a separate call, so fixed per-call PyRadiomics overhead (about 2.4 s) inflates these ratios. Use the end-to-end view for headline claims.';}
+}
+function roi(){
+ $('ctl').innerHTML=opts('',[['time','Time (s)'],['sp','Speedup vs PyRadiomics']],'roi');const R=D.roi,x=R.map(r=>r[1]);
+ const tr=S.roi==='time'?[['PyRadiomics',css('--c1'),R.map(r=>r[2])],['fastrad CPU',css('--c2'),R.map(r=>r[3])],['fastrad GPU',css('--c3'),R.map(r=>r[4])]]:[['fastrad CPU',css('--c2'),R.map(r=>r[2]/r[3])],['fastrad GPU',css('--c3'),R.map(r=>r[2]/r[4])]];
+ Plotly.react('p1',tr.map(t=>({type:'scatter',mode:'lines+markers',name:t[0],x,y:t[2],line:{color:t[1],width:3},customdata:R.map(r=>r[0]),hovertemplate:'%{customdata} mm radius<br>%{x} voxels<br>%{y:.4g}<extra>'+t[0]+'</extra>'})),lay({type:'log',title:'ROI size (voxels)'},{type:'log',title:S.roi==='time'?'Seconds (log)':'Speedup (x, log)'}),cfg);
+ $('n1').textContent='Spherical ROIs of increasing radius. PyRadiomics time is nearly flat (dominated by fixed overhead); on tiny ROIs the CPU path beats the GPU because of launch and transfer cost.';}
+function mem(){
+ $('ctl').innerHTML='';show(true);const M=D.mem;
+ Plotly.react('p1',[{type:'scatter',mode:'lines+markers',name:'PyRadiomics',x:M.map(r=>r[1]),y:M.map(r=>r[2]),line:{color:css('--c1'),width:3}},{type:'scatter',mode:'lines+markers',name:'fastrad CPU',x:M.map(r=>r[1]),y:M.map(r=>r[3]),line:{color:css('--c2'),width:3}}],lay({type:'log',title:'ROI size (voxels)'},{title:'Peak RAM (MB)',rangemode:'tozero'}),cfg);
+ $('n1').textContent='Peak process memory vs ROI size, CPU runs.';
+ const C=D.cohort;Plotly.react('p2',[{type:'bar',x:C.map(r=>r[0]+' ×'+r[1]),y:C.map(r=>r[2]),marker:{color:C.map(r=>r[0]==='pyradiomics'?css('--c1'):r[0].includes('gpu')?css('--c3'):css('--c2'))},text:C.map(r=>r[2].toFixed(0)),textposition:'outside',hovertext:C.map(r=>`${r[3]}x vs PyRadiomics`),hoverinfo:'text'}],lay({},{title:'Scans per minute'},{showlegend:false}),cfg);
+ $('n2').textContent='Cohort throughput: parallel worker processes. GPU scaling flattens as workers share one device.';}
+function par(){
+ $('ctl').innerHTML=opts('',[['parity','Feature parity (fastrad vs PyRadiomics)'],['icc','Test-retest ICC (RIDER)']],'pr');
+ const P=S.pr==='parity'?D.parity:D.icc,cl=[...new Set(P.map(r=>r[0]))],pal=['#2563eb','#f97316','#16a34a','#dc2626','#9333ea','#0891b2','#db2777'];
+ const f=v=>S.pr==='parity'?Math.sign(v)*Math.log10(1+Math.abs(v)):v;
+ const t=cl.map((c,i)=>{const r=P.filter(a=>a[0]===c);return{type:'scatter',mode:'markers',name:c,x:r.map(a=>f(a[2])),y:r.map(a=>f(a[3])),marker:{size:9,color:pal[i%7],opacity:.85},text:r.map(a=>a[1]),customdata:r.map(a=>[a[2],a[3]]),hovertemplate:'%{text}<br>PyRadiomics: %{customdata[0]:.6g}<br>fastrad: %{customdata[1]:.6g}<extra></extra>'}});
+ const lim=S.pr==='parity'?[-5,11]:[0,1];t.push({type:'scatter',mode:'lines',x:lim,y:lim,line:{color:css('--muted'),dash:'dash'},hoverinfo:'skip',showlegend:false});
+ Plotly.react('p1',t,lay({title:S.pr==='parity'?'PyRadiomics value (signed log10)':'PyRadiomics ICC'},{title:S.pr==='parity'?'fastrad value (signed log10)':'fastrad ICC'}),cfg);
+ $('n1').textContent=D.stats[S.pr];}
+const REC={
+ cpu:['device="cpu"','No GPU needed: fastrad CPU is already much faster than PyRadiomics.'],
+ gpu:['device="cuda"','CUDA is the best-supported accelerator.']};
+function guide(){
+ $('ctl').innerHTML='';show(false);
+ const sel=(k,l,o)=>`<label>${l}${opts('',o,k)}</label>`;
+ let dev='cpu',why=[],extra='',note='';
+ if(S.gpu==='nvidia'){dev='cuda';}
+ if(S.gpu==='apple'){why.push('Apple MPS lacks FP64 support for some ops, and radiomics features need double precision for parity. Use the CPU backend.');}
+ if(S.size==='tiny'&&S.gpu==='nvidia'){dev='cpu';why.push(`Below roughly 3,000 voxels the CPU path is as fast or faster than the GPU (kernel launch and transfer overhead). In the benchmark: ${D.tiny}.`);}
+ let exp='';
+ if(S.load==='single'){exp=dev==='cuda'?`Expect about ${D.e2e.Clinical[2][2].toFixed(0)}x vs single-thread PyRadiomics on a 56k-voxel tumour (${D.e2e.Clinical[2][1].toFixed(3)} s per call).`:`Expect about ${D.e2e.Clinical[1][2].toFixed(0)}x on a 56k-voxel tumour, and up to ${D.e2e.Synthetic[1][2].toFixed(0)}x on small ROIs.`;}
+ else{const g=D.cohort.filter(r=>r[0]==='fastrad_gpu'),c=D.cohort.filter(r=>r[0]==='fastrad_cpu'),best=c.reduce((a,b)=>a[2]>b[2]?a:b);
+  exp=dev==='cuda'?`Run several worker processes sharing the GPU: ${g.map(r=>r[1]+' workers → '+r[2].toFixed(0)+' scans/min').join(', ')}. Returns diminish as workers share one device.`:`Use about ${best[1]} worker processes (${best[2].toFixed(0)} scans/min, ${best[3]}x a 32-worker PyRadiomics run); more workers than that was slower.`;
+  extra=',\n                           compile=True';note=' Optional: compile=True (PyTorch 2+) targets cohort workloads but adds a one-time compile cost on the first image; it is not covered by these benchmarks.';}
+ $('guide').innerHTML=`<div class="ctl">${sel('gpu','Hardware',[['nvidia','NVIDIA GPU (CUDA)'],['apple','Apple Silicon'],['none','CPU only']])}${sel('load','Workload',[['single','One image'],['cohort','Whole cohort']])}${sel('size','Typical ROI',[['tiny','Tiny (<3k voxels)'],['large','Medium to large']])}</div>
+ <div class="card"><div class="big">device="${dev==='cuda'?'cuda':'cpu'}"</div><p>${exp}${note}</p>${why.map(w=>`<p>${w}</p>`).join('')}<pre>from fastrad import FeatureSettings, FeatureExtractor
+settings = FeatureSettings(feature_classes=["firstorder","shape","glcm","glrlm","glszm","gldm","ngtdm"],
+                           bin_width=25.0, device="${dev==='cuda'?'cuda':'cpu'}"${extra})
+features = FeatureExtractor(settings).extract(img, mask)</pre></div>
+ <p class="note">Recommendations are derived from the benchmark data on the hardware listed below; your hardware will shift the crossover points.</p>`;}
+function draw(){
+ $('tabs').innerHTML=TABS.map(([k,t])=>`<button class="${S.tab===k?'on':''}" onclick="S.tab='${k}';draw()">${t}</button>`).join('');
+ show(false);$('n1').textContent='';$('n2').textContent='';$('p1').style.display=S.tab==='guide'?'none':'block';
+ ({speed,roi,mem,par,guide})[S.tab]();}
+$('foot').textContent=D.prov;
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+draw();
+</script>
+</body>
+</html>

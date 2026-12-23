@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: "If you use this software, please cite the paper below."
 authors:
   - family-names: "Sánchez-Femat"
     given-names: "Erika"
@@ -9,13 +9,13 @@ authors:
     given-names: "Carlos-Eric"
 title: "fastrad: A GPU-accelerated Python library for calculating radiomics features"
 abstract: "fastrad is a high-performance Python library for calculating PyRadiomics-compliant imaging features, leveraging PyTorch for CPU multi-threading and GPU acceleration."
-version: 1.1.0
-date-released: "2026-04-07"
+version: 1.2.1   # keep in sync with pyproject.toml, fastrad/__init__.py and docs/conf.py
+# TODO(authors): add date-released for 1.2.1
 license: "Apache-2.0"
 url: "https://github.com/radiomicslab/fastrad"
+repository-code: "https://github.com/radiomicslab/fastrad"
 preferred-citation:
   type: article
-  status: preprint
   title: "fastrad: A GPU-accelerated Python library for calculating radiomics features"
   authors:
     - family-names: "Sánchez-Femat"
@@ -24,5 +24,21 @@ preferred-citation:
       given-names: "José-María"
     - family-names: "Galván-Tejada"
       given-names: "Carlos-Eric"
-  doi: "10.2139/ssrn.6436486"
-  url: "https://doi.org/10.2139/ssrn.6436486"
+  journal: "Computer Methods and Programs in Biomedicine"
+  year: 2026
+  doi: "10.1016/j.cmpb.2026.109718"
+  url: "https://www.sciencedirect.com/science/article/abs/pii/S0169260726004670"
+  # TODO(authors): add volume from the publisher page
+references:
+  - type: article
+    status: preprint
+    title: "fastrad: A GPU-accelerated Python library for calculating radiomics features"
+    authors:
+      - family-names: "Sánchez-Femat"
+        given-names: "Erika"
+      - family-names: "Celaya-Padilla"
+        given-names: "José-María"
+      - family-names: "Galván-Tejada"
+        given-names: "Carlos-Eric"
+    doi: "10.2139/ssrn.6436486"
+    year: 2026
